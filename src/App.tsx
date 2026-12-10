@@ -1,7 +1,10 @@
+import { AppStateProvider } from './state/AppState';
+import { TrainerScreen } from './ui/TrainerScreen';
+
 export default function App() {
   return (
-    <main className="app">
-      <h1 className="logo">Back 2 Basics</h1>
-    </main>
+    <AppStateProvider>
+      <TrainerScreen onOpenSettings={() => {}} />
+    </AppStateProvider>
   );
 }
