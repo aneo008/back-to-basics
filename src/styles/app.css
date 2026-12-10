@@ -93,7 +93,7 @@
   margin-bottom: 2px;
 }
 .result-value {
-  font: 400 var(--v) / 0.98 var(--f-poster);
+  font: 400 calc(var(--v) * var(--fit, 1)) / 0.98 var(--f-poster);
   text-transform: uppercase;
   color: var(--cat);
   overflow-wrap: anywhere;

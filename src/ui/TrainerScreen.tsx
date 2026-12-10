@@ -25,7 +25,7 @@ export function TrainerScreen({ onOpenSettings, rng = cryptoRng, inert = false }
   const { state, dispatch } = useAppState();
   const trainer = state.lastTrainer;
   const count = state.count[trainer];
-  const [shown, setShown] = useState<Partial<Record<Trainer, { result: ShownResult; shortfall: Shortfall[] }>>>({});
+  const [shown, setShown] = useState<Partial<Record<Trainer, { result: ShownResult; shortfall: Shortfall[]; size: number }>>>({});
   const [rollId, setRollId] = useState(0);
 
   const needed: CategoryId[] =
@@ -39,7 +39,7 @@ export function TrainerScreen({ onOpenSettings, rng = cryptoRng, inert = false }
     if ('blocked' in r) return onOpenSettings();
     const result: ShownResult =
       'groups' in r ? { kind: 'party', result: r } : { kind: 'freestyle', result: r };
-    setShown((s) => ({ ...s, [trainer]: { result, shortfall: r.shortfall } }));
+    setShown((s) => ({ ...s, [trainer]: { result, shortfall: r.shortfall, size: count } }));
     setRollId((n) => n + 1);
   };
 
@@ -82,7 +82,7 @@ export function TrainerScreen({ onOpenSettings, rng = cryptoRng, inert = false }
 
       <section className="stage" aria-live="polite">
         {current ? (
-          <ResultList shown={current.result} rollId={rollId} size={count} />
+          <ResultList shown={current.result} rollId={rollId} size={current.size} />
         ) : (
           <p className="empty">Tap roll to get your first prompt</p>
         )}
