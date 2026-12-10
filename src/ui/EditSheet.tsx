@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { CATEGORIES, CATEGORY_ORDER } from '../domain/defaults';
 import { addCustom, MAX_LABEL, type RuleError } from '../domain/listRules';
 import type { CategoryId, Trainer } from '../domain/types';
@@ -13,7 +13,12 @@ const ADD_ERRORS: Partial<Record<RuleError, string>> = {
   'too-long': `${MAX_LABEL} characters max`,
 };
 
-function CategorySection({ category }: { category: CategoryId }) {
+interface MenuProps {
+  openMenu: string | null;
+  setOpenMenu: (id: string | null) => void;
+}
+
+function CategorySection({ category, openMenu, setOpenMenu }: { category: CategoryId } & MenuProps) {
   const { state, dispatch } = useAppState();
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string>();
@@ -47,6 +52,8 @@ function CategorySection({ category }: { category: CategoryId }) {
             key={item.id}
             item={item}
             isLastOn={item.enabled && on === 1}
+            menuOpen={openMenu === item.id}
+            onMenu={(open) => setOpenMenu(open ? item.id : null)}
             onToggle={() => { setHint(false); dispatch({ type: 'toggle', id: item.id }); }}
             onOnlyThis={() => dispatch({ type: 'onlyThis', id: item.id })}
             onDelete={() => dispatch({ type: 'delete', id: item.id })}
@@ -81,12 +88,31 @@ export function EditSheet({ open, trainer, onClose }: Props) {
   const { dispatch, lastRemoved } = useAppState();
   const [tab, setTab] = useState<Trainer>(trainer);
   const [resetting, setResetting] = useState(false);
+  const [openMenu, setOpenMenuState] = useState<string | null>(null);
+  const setOpenMenu = useCallback((id: string | null) => setOpenMenuState(id), []);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const resetRef = useRef<HTMLButtonElement>(null);
+  const wasResetting = useRef(false);
+
+  // Focus Close on open; when the sheet goes away, an un-acted undo goes with it.
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    return () => dispatch({ type: 'clearRemoved' });
+  }, [open, dispatch]);
+
+  // Return focus to "Reset to defaults" when its dialog closes.
+  useEffect(() => {
+    if (wasResetting.current && !resetting) resetRef.current?.focus();
+    wasResetting.current = resetting;
+  }, [resetting]);
+
   if (!open) return null;
 
   return (
     <div className="sheet" role="region" aria-label="Edit lists">
       <header className="sheet-head">
-        <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
+        <button ref={closeRef} type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
             <path fill="currentColor" d="M14.7 5.3a1 1 0 0 1 0 1.4L9.4 12l5.3 5.3a1 1 0 0 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0Z" />
           </svg>
@@ -100,13 +126,17 @@ export function EditSheet({ open, trainer, onClose }: Props) {
           ))}
         </div>
       </header>
-      <div className="sheet-body">
+      <div className="sheet-body" onScroll={() => openMenu && setOpenMenu(null)}>
         {CATEGORY_ORDER[tab].map((c) => (
-          <CategorySection key={c} category={c} />
+          <CategorySection key={c} category={c} openMenu={openMenu} setOpenMenu={setOpenMenu} />
         ))}
-        <button type="button" className="reset" onClick={() => setResetting(true)}>Reset to defaults</button>
+        <button ref={resetRef} type="button" className="reset" onClick={() => setResetting(true)}>Reset to defaults</button>
       </div>
-      <UndoToast removed={lastRemoved} onUndo={() => dispatch({ type: 'undoDelete' })} />
+      <UndoToast
+        removed={lastRemoved}
+        onUndo={() => dispatch({ type: 'undoDelete' })}
+        onExpire={() => dispatch({ type: 'clearRemoved' })}
+      />
       {resetting && (
         <ResetDialog
           onResetSwitches={() => { dispatch({ type: 'resetSwitches' }); setResetting(false); }}

@@ -15,6 +15,7 @@ export type Action =
   | { type: 'add'; category: CategoryId; label: string }
   | { type: 'delete'; id: string }
   | { type: 'undoDelete' }
+  | { type: 'clearRemoved' }
   | { type: 'resetSwitches' | 'resetAll' };
 
 interface Model {
@@ -58,6 +59,8 @@ function reducer(m: Model, a: Action): Model {
     }
     case 'undoDelete':
       return m.lastRemoved ? withItems(restore(s.items, m.lastRemoved), { lastRemoved: undefined }) : m;
+    case 'clearRemoved':
+      return m.lastRemoved ? { ...m, lastRemoved: undefined } : m;
     case 'resetSwitches':
       return withItems(resetSwitches(s.items));
     case 'resetAll':

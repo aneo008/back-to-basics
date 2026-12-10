@@ -17,9 +17,11 @@ const CHIPS: { filter: PartyFilter; label: string }[] = [
 interface Props {
   onOpenSettings: () => void;
   rng?: Rng;
+  /** True while the edit sheet covers the trainer. */
+  inert?: boolean;
 }
 
-export function TrainerScreen({ onOpenSettings, rng = cryptoRng }: Props) {
+export function TrainerScreen({ onOpenSettings, rng = cryptoRng, inert = false }: Props) {
   const { state, dispatch } = useAppState();
   const trainer = state.lastTrainer;
   const count = state.count[trainer];
@@ -43,7 +45,7 @@ export function TrainerScreen({ onOpenSettings, rng = cryptoRng }: Props) {
 
   const current = shown[trainer];
   return (
-    <div className="trainer">
+    <div className="trainer" inert={inert}>
       <img className="dancer" src={`${import.meta.env.BASE_URL}art/dancer.png`} alt="" aria-hidden="true" />
       <header className="top">
         <Logo />
