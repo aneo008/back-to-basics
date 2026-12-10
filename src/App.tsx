@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
+import { useWakeLock } from './hooks/useWakeLock';
 import { AppStateProvider, useAppState } from './state/AppState';
 import { EditSheet } from './ui/EditSheet';
 import { TrainerScreen } from './ui/TrainerScreen';
@@ -8,6 +9,7 @@ function Shell() {
   const { state } = useAppState();
   const [sheetOpen, setSheetOpen] = useState(false);
   const reduced = useReducedMotion();
+  useWakeLock(!sheetOpen);
   const motionProps = reduced
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : { initial: { y: '100%' }, animate: { y: 0 }, exit: { y: '100%' } };
