@@ -201,3 +201,15 @@ it('long-press on a switch just toggles and does not also open the menu (review 
   await user.pointer({ keys: '[/TouchA]', target: sw });
   expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 });
+
+it('keeps the item menu open through a tiny scroll but closes on a real one', async () => {
+  const user = setup();
+  const sheetBody = document.querySelector<HTMLElement>('.sheet-body')!;
+  await user.click(body().getByRole('button', { name: 'More for Legs' }));
+  sheetBody.scrollTop = 10;
+  act(() => { sheetBody.dispatchEvent(new Event('scroll')); });
+  expect(screen.getByRole('menu')).toBeInTheDocument();
+  sheetBody.scrollTop = 120;
+  act(() => { sheetBody.dispatchEvent(new Event('scroll')); });
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+});

@@ -24,7 +24,7 @@ export function ItemRow({ item, isLastOn, menuOpen, onMenu, onToggle, onOnlyThis
   // While open: focus the menu, close on a tap anywhere outside it.
   useEffect(() => {
     if (!menuOpen) return;
-    menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+    menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus({ preventScroll: true });
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
       if (!menuRef.current?.contains(t) && !moreRef.current?.contains(t)) onMenu(false);

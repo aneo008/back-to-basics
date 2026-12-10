@@ -7,6 +7,8 @@ import { ItemRow } from './ItemRow';
 import { ResetDialog } from './ResetDialog';
 import { UndoToast } from './UndoToast';
 
+const MENU_SCROLL_CLOSE_PX = 24;
+
 const ADD_ERRORS: Partial<Record<RuleError, string>> = {
   empty: "Can't be empty",
   duplicate: 'Already in this list',
@@ -89,7 +91,12 @@ export function EditSheet({ open, trainer, onClose }: Props) {
   const [tab, setTab] = useState<Trainer>(trainer);
   const [resetting, setResetting] = useState(false);
   const [openMenu, setOpenMenuState] = useState<string | null>(null);
-  const setOpenMenu = useCallback((id: string | null) => setOpenMenuState(id), []);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const menuScrollTop = useRef(0);
+  const setOpenMenu = useCallback((id: string | null) => {
+    menuScrollTop.current = bodyRef.current?.scrollTop ?? 0;
+    setOpenMenuState(id);
+  }, []);
   const closeRef = useRef<HTMLButtonElement>(null);
   const resetRef = useRef<HTMLButtonElement>(null);
   const wasResetting = useRef(false);
@@ -126,7 +133,14 @@ export function EditSheet({ open, trainer, onClose }: Props) {
           ))}
         </div>
       </header>
-      <div className="sheet-body" onScroll={() => openMenu && setOpenMenu(null)}>
+      <div
+        ref={bodyRef}
+        className="sheet-body"
+        onScroll={(e) => {
+          // Close only on a real scroll: opening or focusing the menu may nudge the list a few pixels.
+          if (openMenu && Math.abs(e.currentTarget.scrollTop - menuScrollTop.current) > MENU_SCROLL_CLOSE_PX) setOpenMenu(null);
+        }}
+      >
         {CATEGORY_ORDER[tab].map((c) => (
           <CategorySection key={c} category={c} openMenu={openMenu} setOpenMenu={setOpenMenu} />
         ))}
