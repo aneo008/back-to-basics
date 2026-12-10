@@ -33,3 +33,8 @@ Thumbs.db
 # Reference material for the original Android app: keep out of git
 reference/
 *.apk
+
+# Tooling
+.superpowers/
+test-results/
+playwright-report/

@@ -1,0 +1,39 @@
+:root {
+  --c-brand: #ff6a3d;
+  --c-energy: #5ec8ff;
+  --c-body: #ff5d8f;
+  --c-height: #7cf2c4;
+  --c-texture: #ffd23f;
+  --c-down: #ff5d8f;
+  --c-up: #7cf2c4;
+  --c-others: #ffd23f;
+  --c-bg: #121110;
+  --c-text: #f5f0e6;
+  --c-muted: rgba(245, 240, 230, 0.55);
+  --c-line: rgba(245, 240, 230, 0.18);
+  --f-marker: 'Permanent Marker', cursive;
+  --f-poster: 'Anton', Impact, sans-serif;
+  --f-ui: 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root { height: 100%; }
+
+body {
+  font-family: var(--f-ui);
+  color: var(--c-text);
+  background:
+    radial-gradient(110% 60% at 85% 8%, rgba(255, 93, 143, 0.16), transparent 60%),
+    radial-gradient(90% 55% at 5% 95%, rgba(124, 242, 196, 0.1), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 5px),
+    var(--c-bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--c-text); outline-offset: 2px; }
