@@ -38,3 +38,4 @@ reference/
 .superpowers/
 test-results/
 playwright-report/
+*.tsbuildinfo
